@@ -1,0 +1,57 @@
+## To use ICG-Net in the future: 
+
+ssh hpc  # or: ssh s180351@login1.hpc.dtu.dk
+conda activate icg_cuda121
+
+
+## HPC Job commands (LSF system)
+
+### Submitting jobs
+
+bsub < script.sh            # Submit a job script
+bsub [options] command      # Submit a command directly
+
+### Monitoring Jobs
+
+bjobs                       # Show YOUR jobs
+bjobs -a                    # Show your completed jobs from today
+bjobs -l <job_id>           # Detailed info about a job
+bjobs -u all                # Show ALL users' jobs
+bjobs -q gpua100            # Jobs in specific queue
+bpeek <job_id>              # Peek at running job output
+watch -n 10 bjobs           # Auto-refresh job status every 10 sec
+
+### Managing Jobs 
+
+bkill <job_id>              # Kill a job
+bkill -s STOP <job_id>      # Suspend a job
+bkill -s RESUME <job_id>    # Resume a suspended job
+
+### Queue information
+
+bqueues                     # List all queues and their status
+bqueues | grep gpu          # Show only GPU queues
+bqueues -l <queue_name>     # Detailed queue info
+bhosts                      # Show available hosts/nodes
+
+### Quick comparison of GPU queues: 
+
+echo "Queue       PEND  RUN"
+bqueues | grep "^gpu" | awk '{printf "%-12s %4s  %4s\n", $1, $7, $8}' 
+
+### Job script template
+
+#!/bin/bash
+#BSUB -J job_name                           # Job name
+#BSUB -o logs/job_%J.out                    # Output file (%J = job ID)
+#BSUB -e logs/job_%J.err                    # Error file
+#BSUB -q gpuh100                            # Queue name
+#BSUB -gpu "num=1:mode=exclusive_process"   # Request 1 GPU
+#BSUB -n 4                                  # Number of CPU cores
+#BSUB -R "rusage[mem=32GB]"                 # Memory per core
+#BSUB -W 2:00                               # Wall time (HH:MM)
+#BSUB -R "span[hosts=1]"                    # Run on single host
+
+# Your commands here
+conda activate myenv
+python script.py
