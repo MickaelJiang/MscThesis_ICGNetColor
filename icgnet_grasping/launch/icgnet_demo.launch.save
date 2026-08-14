@@ -1,0 +1,15 @@
+<launch>
+  <!-- Base simulation: robot + MoveIt + RViz -->
+  <include file="$(find panda_moveit_config)/launch/demo_gazebo.launch"/>
+
+  <!-- Load D435 camera URDF into parameter server -->
+  <param name="d435_description"
+         command="xacro $(find icgnet_grasping)/models/d435_camera.urdf.xacro"/>
+
+  <!-- Spawn camera into Gazebo from URDF -->
+  <node name="spawn_d435" pkg="gazebo_ros" type="spawn_model"
+        args="-param d435_description -urdf -model d435_camera"
+        output="screen"/>
+
+nano ~/catkin_ws/src/icgnet_grasping/launch/icgnet_demo.launch
+</launch>

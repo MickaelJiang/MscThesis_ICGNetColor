@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- <robot name="d435_camera" xmlns:xacro="http://ros.org/wiki/xacro"> -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="panda">
+
+
+  <!-- Panda robot — same as panda.urdf.xacro -->
+  <xacro:include filename="$(find franka_description)/robots/common/franka_robot.xacro"/>
+  <xacro:arg name="arm_id" default="panda"/>
+  <xacro:arg name="gazebo" default="false"/>
+  <xacro:arg name="hand"   default="true"/> 
+  <xacro:franka_robot arm_id="$(arg arm_id)"
+    joint_limits="${xacro.load_yaml('$(find franka_description)/robots/panda/joint_limits.yaml')}">
+  </xacro:franka_robot>
+
+  <!-- Use the new d435 description files from Andrea Usai -->
+  <xacro:include filename="$(find icgnet_grasping)/models/d435.urdf.xacro"/>
+
+  <!-- Attach camera to panda_hand (eye-in-hand) -->
+  <!-- xyz/rpy: initial estimate, tune visually after spawning -->
+  <!-- <sensor_d435 parent="panda_hand" name="camera" topics_ns="camera"> -->
+  <xacro:sensor_d435 parent="panda_hand" name="camera" topics_ns="camera">
+    <origin xyz="0.05 0.0 0.025" rpy="0.0 -1.57079633 0.0"/>
+  </xacro:sensor_d435>
+
+</robot>
