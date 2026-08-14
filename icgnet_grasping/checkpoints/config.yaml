@@ -197,8 +197,7 @@ general:
   add_instance: true
   area: 5
   backbone_checkpoint: null
-  # checkpoint: /home/alber/Robotics_Project/instance-centric-grasping/icgnet_weights/checkpoint.ckpt
-  checkpoint: /home/mickael/catkin_ws/src/icgnet_grasping/checkpoints/checkpoint.ckpt
+  checkpoint: /home/rene/ICRA_2024/icg_benchmark/data/51--0.656/checkpoint.ckpt
   ckpt_resume_path: null
   dbscan_eps: 0.95
   dbscan_min_points: 1
