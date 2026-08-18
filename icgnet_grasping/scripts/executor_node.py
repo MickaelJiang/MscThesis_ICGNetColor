@@ -17,7 +17,7 @@ import tf.transformations as tf_trans               # math for transform
 # Add Anders/Marcin klemol_planner to Python path
 KLEMOL_PATH = os.path.join(
     os.path.expanduser('~'),
-    'catkin_ws/src/panda_trajectory_planning',
+    'Mickael/catkin_ws/src/panda_trajectory_planning',
     'catkin_ws/src/klemol_planner'
 )
 sys.path.insert(0, KLEMOL_PATH)
