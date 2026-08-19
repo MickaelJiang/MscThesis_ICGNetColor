@@ -1,3 +1,4 @@
+from typing import Optional
 import torch
 import torch.nn as nn
 
@@ -7,8 +8,8 @@ class ResnetBlockFC(nn.Module):
     def __init__(
         self,
         size_in: int,
-        size_out: int | None = None,
-        size_h: int | None = None,
+        size_out: Optional[int] = None,
+        size_h: Optional[int] = None,
         activation: str = "ReLU",
     ):
         """Fully connected ResNet Block consisting of two linear layers.
