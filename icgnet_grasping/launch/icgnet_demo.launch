@@ -19,46 +19,14 @@
     <arg name="use_gripper" default="$(arg load_gripper)"/>
     <arg name="controller" default="$(arg transmission)_joint_trajectory_controller"/>
   </include>
+  
+  <!-- Load custom SRDF with camera collision disabled -->
+  <param name="robot_description_semantic"
+      textfile="$(find icgnet_grasping)/config/panda.srdf"/>
 
   <!-- MoveIt -->
   <include file="$(find panda_moveit_config)/launch/demo.launch">
     <arg name="load_robot_description" value="false"/>
     <arg name="moveit_controller_manager" value="simple"/>
   </include>
-
-
-<!-- Base simulation: robot + MoveIt + RViz -->
-  <!-- <include file="$(find panda_moveit_config)/launch/demo_gazebo.launch"/> -->
-
-  <!-- Load D435 camera URDF -->
-  <!-- <param name="d435_description"
-         command="$(find xacro)/xacro '$(find icgnet_grasping)/models/d435_camera.urdf.xacro'"/>  -->
-
-  <!-- Spawn camera into Gazebo -->
-  <!-- <node name="spawn_d435" pkg="gazebo_ros" type="spawn_model"
-        args="-param d435_description -urdf -model d435 -x 1 -y 1 -z 1"
-        output="screen"/> -->
-  <!-- <node name="spawn_urdf" pkg="gazebo_ros" type="spawn_model" args="-urdf -model realsense_camera -param d435_description -z 1.0" output="screen" /> -->
-  
-
-  <!-- Connect camera to robot TF tree -->
-  <!-- panda_hand -> camera_link: 6cm forward, 6cm up, 45deg tilt down -->
-  <!-- <node pkg="tf2_ros" type="static_transform_publisher"
-        name="camera_tf_publisher"
-        args="0.05 0.0 -0.03 0 -0.785 0 panda_hand camera_link"/> -->
-
-  <!-- camera_link -> camera_depth_frame -->
-  <!-- <node pkg="tf2_ros" type="static_transform_publisher"
-        name="camera_depth_tf"
-        args="0 0 0 0 0 0 camera_link camera_depth_frame"/> -->
-
-  <!-- camera_depth_frame -> camera_depth_optical_frame -->
-  <!-- <node pkg="tf2_ros" type="static_transform_publisher"
-        name="camera_depth_optical_tf"
-        args="0 0 0 -1.5708 0 -1.5708 camera_depth_frame camera_depth_optical_frame"/> -->
-
-  <!-- camera_link -> camera_color_optical_frame -->
-  <!-- <node pkg="tf2_ros" type="static_transform_publisher"
-        name="camera_color_optical_tf"
-        args="0 0 0 -1.5708 0 -1.5708 camera_link camera_color_optical_frame"/> -->
 </launch>

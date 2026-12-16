@@ -3,7 +3,7 @@
 spawn_objects.py
 Spawns a box and a cylinder in Gazebo for ICGNet grasping tests. 
 
-=== ONLY SPAWNS 2 OBJECTS ===
+=== ONLY SPAWNS 1-2 OBJECTS + TABLE ===
 
 Run after launching icgnet_demo.launch.
 
@@ -24,15 +24,16 @@ from geometry_msgs.msg import Pose, Point, Quaternion   # pos/ori
 BOX_SIZE     = (0.06, 0.06, 0.12)   # x, y, z in metres
 CYL_RADIUS   = 0.03                  # metres
 CYL_HEIGHT   = 0.12                  # metres
+TABLE_HEIGHT = 0.01
 
 # ---------------------------------------------------------------
 # Spawn area — inside workspace bounds
-# x: 0.35 - 0.65  (in front of robot, not too far)
+# x: 0.15 - 0.45  (in front of robot, not too far)
 # y: -0.20 - 0.20 (centered, not too wide)
 # z: half the object height (resting on floor/table surface)
 # ---------------------------------------------------------------
-X_RANGE = (0.35, 0.65)    # forward from robot base
-Y_RANGE = (-0.20, 0.20)   # left/right 
+X_RANGE = (0.15, 0.45)    # forward from robot base
+Y_RANGE = (-0.1, 0.1)   # left/right 
 MIN_SEPARATION = 0.15     # metres — minimum distance between objects
 
 
@@ -41,7 +42,8 @@ def box_sdf(name, size):
     # collision = shape used for collision 
     # visual = shape rendered on screen (red box, blue cylinder)
     # ambient = RGB values
-    """Generate SDF string for a box."""
+
+    # """Generate SDF string for a box."""
     x, y, z = size
     return f"""<?xml version="1.0"?>
 <sdf version="1.6">
@@ -71,7 +73,7 @@ def box_sdf(name, size):
 
 
 def cylinder_sdf(name, radius, height):
-    """Generate SDF string for a cylinder."""
+    # """Generate SDF string for a cylinder."""
     return f"""<?xml version="1.0"?>
 <sdf version="1.6">
   <model name="{name}">
@@ -93,6 +95,23 @@ def cylinder_sdf(name, radius, height):
           <ambient>0.2 0.2 0.8 1</ambient>
           <diffuse>0.2 0.2 0.8 1</diffuse>
         </material>
+      </visual>
+    </link>
+  </model>
+</sdf>"""
+
+def table_sdf():
+    return """<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="grasp_table">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>0.3 0.3 0.05</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>0.3 0.3 0.05</size></box></geometry>
+        <material><ambient>0.6 0.4 0.2 1</ambient></material>
       </visual>
     </link>
   </model>
@@ -147,24 +166,33 @@ def main():
     delete_srv = rospy.ServiceProxy('/gazebo/delete_model', DeleteModel)    # service: delete objects
 
     # Delete any existing objects from previous runs
-    delete_existing(delete_srv, ['grasp_box', 'grasp_cylinder']) 
+    delete_existing(delete_srv, ['grasp_box', 'grasp_cylinder','grasp_table']) 
 
     # Generate non-overlapping poses
-    box_z = BOX_SIZE[2] / 2.0    # rest on floor: z = half height
-    cyl_z = CYL_HEIGHT / 2.0
+    box_z = TABLE_HEIGHT + BOX_SIZE[2] / 2.0    # 0.02 + 0.06 = 0.08m
+    cyl_z = CYL_HEIGHT / 2.0     # 0.02 + 0.06 = 0.08m
 
     box_pose = random_pose(box_z, rng)
 
     # Ensure cylinder is not too close to box
-    max_attempts = 20
-    for attempt in range(max_attempts):
-        cyl_pose = random_pose(cyl_z, rng)
-        if not poses_too_close(box_pose, cyl_pose, MIN_SEPARATION):
-            break
-        if attempt == max_attempts - 1:
-            rospy.logwarn("Could not find non-overlapping positions, using defaults")
-            cyl_pose.position.x = box_pose.position.x
-            cyl_pose.position.y = box_pose.position.y + 0.20
+    # max_attempts = 20
+    # for attempt in range(max_attempts):
+    #     cyl_pose = random_pose(cyl_z, rng)
+    #     if not poses_too_close(box_pose, cyl_pose, MIN_SEPARATION):
+    #         break
+    #     if attempt == max_attempts - 1:
+    #         rospy.logwarn("Could not find non-overlapping positions, using defaults")
+    #         cyl_pose.position.x = box_pose.position.x
+    #         cyl_pose.position.y = box_pose.position.y + 0.20
+
+    # Spawn table (centered on spawn area)
+    # table_pose = Pose()
+    # table_pose.position.x = 0.3   # center of X_RANGE (0.15-0.45)
+    # table_pose.position.y = 0.00   # center of Y_RANGE
+    # table_pose.position.z = TABLE_HEIGHT / 2.0
+    # table_pose.orientation = Quaternion(0, 0, 0, 1)
+    # spawn_srv('grasp_table', table_sdf(), '', table_pose, 'world')
+    # rospy.loginfo("Table spawned")
 
     # Spawn box (red)
     rospy.loginfo(f"Spawning box at x={box_pose.position.x:.2f} y={box_pose.position.y:.2f}")
@@ -178,15 +206,15 @@ def main():
     rospy.loginfo("Box spawned (red)")
 
     # Spawn cylinder (blue)
-    rospy.loginfo(f"Spawning cylinder at x={cyl_pose.position.x:.2f} y={cyl_pose.position.y:.2f}")
-    spawn_srv(
-        model_name='grasp_cylinder',
-        model_xml=cylinder_sdf('grasp_cylinder', CYL_RADIUS, CYL_HEIGHT),
-        robot_namespace='',
-        initial_pose=cyl_pose,
-        reference_frame='world'
-    )
-    rospy.loginfo("Cylinder spawned (blue)")
+    # rospy.loginfo(f"Spawning cylinder at x={cyl_pose.position.x:.2f} y={cyl_pose.position.y:.2f}")
+    # spawn_srv(
+    #     model_name='grasp_cylinder',
+    #     model_xml=cylinder_sdf('grasp_cylinder', CYL_RADIUS, CYL_HEIGHT),
+    #     robot_namespace='',
+    #     initial_pose=cyl_pose,
+    #     reference_frame='world'
+    # )
+    # rospy.loginfo("Cylinder spawned (blue)")
 
     rospy.loginfo("Done. Objects are in the scene.")
     rospy.loginfo("Next: rosservice call /icgnet/compute_grasps")

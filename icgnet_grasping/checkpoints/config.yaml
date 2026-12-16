@@ -197,7 +197,7 @@ general:
   add_instance: true
   area: 5
   backbone_checkpoint: null
-  checkpoint: /home/neurorobotic_student/catkin_ws/src/MscThesis_ICGNetColor/icgnet_grasping/checkpoints/checkpoint.ckpt
+  checkpoint: /home/neurorobotic_student/Mickael/catkin_ws/src/MscThesis_ICGNetColor/icgnet_grasping/checkpoints/checkpoint.ckpt
   ckpt_resume_path: null
   dbscan_eps: 0.95
   dbscan_min_points: 1

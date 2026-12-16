@@ -34,6 +34,7 @@ def get_model(config, device):
         max_gripper_width=0.08,
         mesh_resolution=64,
         postprocess=False,
+        coll_checks=True
     ).eval()
 
 
